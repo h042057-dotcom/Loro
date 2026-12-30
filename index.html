@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LORO · 入住資訊 | Check-in Guide</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fbf8f2;
+      --ink: #3c352e;
+      --muted: #7a7064;
+      --gold: #a6895b;
+      --gold-dark: #8c7045;
+      --border: #dfd6c7;
+      --alert-bg: #f4e6e4;
+      --alert-ink: #8f3b32;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Cormorant Garamond', 'Noto Serif TC', 'Noto Serif JP', 'Noto Serif KR', 'Noto Serif', serif;
+      line-height: 1.7;
+      padding: 20px 16px 48px;
+    }
+    .container { max-width: 540px; margin: 0 auto; }
+
+    /* 語言切換列 */
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    /* 標題區塊 */
+    header { text-align: center; margin-bottom: 24px; }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--border);
+      padding: 4px 18px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 32px; font-weight: 500; letter-spacing: 2px; margin-bottom: 2px; }
+    .subtitle { font-size: 22px; color: var(--muted); font-weight: 400; margin-bottom: 14px; }
+    .address { font-size: 14px; color: var(--ink); }
+    .address-en { font-size: 13px; color: var(--muted); }
+
+    /* 分頁導覽 */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 10px 4px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--muted);
+      transition: background 0.2s;
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: var(--card); color: var(--ink); font-weight: 600; }
+    .tab-btn span { display: block; font-size: 14px; }
+    .tab-btn small { display: block; font-size: 11px; opacity: 0.8; }
+
+    /* 內容卡片 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 20px 18px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 18px;
+      color: var(--gold-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .item { margin-bottom: 12px; }
+    .item:last-child { margin-bottom: 0; }
+    .zh, .ja, .ko, .vi { font-size: 15px; color: var(--ink); }
+    .sub { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+    .highlight-box {
+      background: #efe7d8;
+      border: 1px dashed var(--gold);
+      padding: 12px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .code { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: var(--gold-dark); }
+    .alert {
+      background: var(--alert-bg);
+      color: var(--alert-ink);
+      padding: 12px;
+      font-size: 14px;
+      border-left: 3px solid var(--alert-ink);
+      margin-top: 10px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* 多語系控制 */
+    body[data-lang="zh"] .en, body[data-lang="zh"] .ja, body[data-lang="zh"] .ko, body[data-lang="zh"] .vi { display: none; }
+    body[data-lang="en"] .zh, body[data-lang="en"] .ja, body[data-lang="en"] .ko, body[data-lang="en"] .vi { display: none; }
+    body[data-lang="ja"] .zh, body[data-lang="ja"] .en, body[data-lang="ja"] .ko, body[data-lang="ja"] .vi { display: none; }
+    body[data-lang="ko"] .zh, body[data-lang="ko"] .en, body[data-lang="ko"] .ja, body[data-lang="ko"] .vi { display: none; }
+    body[data-lang="vi"] .zh, body[data-lang="vi"] .en, body[data-lang="vi"] .ja, body[data-lang="vi"] .ko { display: none; }
+    body[data-lang="bilingual"] .ja, body[data-lang="bilingual"] .ko, body[data-lang="bilingual"] .vi { display: none; }
+  </style>
+</head>
+<body data-lang="bilingual">
+  <div class="container">
+    <!-- 語言切換 -->
+    <div class="lang-bar">
+      <button class="lang-btn active" onclick="setLang('bilingual', this)">中 / EN</button>
+      <button class="lang-btn" onclick="setLang('zh', this)">中文</button>
+      <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn" onclick="setLang('ja', this)">日本語</button>
+      <button class="lang-btn" onclick="setLang('ko', this)">한국어</button>
+      <button class="lang-btn" onclick="setLang('vi', this)">Tiếng Việt</button>
+    </div>
+
+    <!-- 頁首 -->
+    <header>
+      <div class="tag">TAIPEI · XIMENDING · LORO</div>
+      <h1>入住資訊</h1>
+      <div class="subtitle">Check-in Guide</div>
+      <div class="address">台北市萬華區漢口街二段58號5樓（河合大樓）</div>
+      <div class="address-en">5F., No. 58, Sec. 2, Hankou St., Wanhua Dist., Taipei City</div>
+    </header>
+
+    <!-- 導覽分頁 -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="openTab('transport', this)">
+        <span>交通</span><small>Transport</small>
+      </button>
+      <button class="tab-btn" onclick="openTab('checkin', this)">
+        <span>入住</span><small>Check-in</small>
+      </button>
+      <button class="tab-btn" onclick="openTab('wifi', this)">
+        <span>WiFi / 設備</span><small>Facilities</small>
+      </button>
+      <button class="tab-btn" onclick="openTab('rules', this)">
+        <span>規則</span><small>Rules</small>
+      </button>
+    </nav>
+
+    <!-- 1. 交通分頁 -->
+    <section id="transport" class="panel active">
+      <div class="card">
+        <h2>
+          <span class="zh">機場前往路線</span>
+          <span class="en sub">From Taoyuan Airport</span>
+          <span class="ja">空港からのアクセス</span>
+          <span class="ko">공항에서 오시는 길</span>
+          <span class="vi">Hướng dẫn đi từ sân bay Đào Viên</span>
+        </h2>
+        <div class="item">
+          <div class="zh">1. 桃園機場搭乘「機場捷運（紫線）」至台北車站。</div>
+          <div class="en sub">1. Take Airport MRT (Purple Line) from Taoyuan Airport to Taipei Main Station.</div>
+          <div class="ja">1. 桃園空港から空港MRT（紫線）で台北駅へ向かいます。</div>
+          <div class="ko">1. 타오위안 공항에서 공항철도(보라색 노선)를 타고 타이베이 메인역으로 이동합니다.</div>
+          <div class="vi">1. Đi tàu điện sân bay (Tuyến màu tím) từ sân bay Đào Viên đến Ga chính Đài Bắc (Taipei Main Station).</div>
+        </div>
+        <div class="item">
+          <div class="zh">2. 轉乘台北捷運「板南線（藍線）」至<strong>西門站</strong>。</div>
+          <div class="en sub">2. Transfer to Taipei Metro Blue Line (Bannan Line) to <strong>Ximen Station</strong>.</div>
+          <div class="ja">2. 台北MRT板南線（青線）に乗り換え、<strong>西門駅</strong>で下車します。</div>
+          <div class="ko">2. 타이베이 지하철 반난선(파란색 노선)으로 환승하여 <strong>시먼역(Ximen)</strong>에서 하차합니다.</div>
+          <div class="vi">2. Chuyển sang tàu điện ngầm Đài Bắc Tuyến màu xanh dương (Bannan Line) đến <strong>Ga Ximen</strong>.</div>
+        </div>
+        <div class="item">
+          <div class="zh">3. 從<strong>西門站 6 號出口</strong>出站，步行約 6 分鐘即可抵達漢口街二段 58 號（河合大樓）。</div>
+          <div class="en sub">3. Take <strong>Exit 6</strong> at Ximen Station and walk about 6 mins to No. 58, Sec. 2, Hankou St.</div>
+          <div class="ja">3. <strong>西門駅6番出口</strong>から徒歩約6分で漢口街二段58号（河合大樓）に到着します。</div>
+          <div class="ko">3. <strong>시먼역 6번 출구</strong>로 나와 도보 약 6분이면 한커우제 2단 58호(허허빌딩)에 도착합니다.</div>
+          <div class="vi">3. Ra khỏi ga tại <strong>Cổng số 6 (Exit 6)</strong>, đi bộ khoảng 6 phút sẽ tới số 58, đoạn 2, đường Hankou (Tòa nhà Hà Hợp).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 入住與退房分頁 -->
+    <section id="checkin" class="panel">
+      <div class="card">
+        <h2>
+          <span class="zh">入住與退房時間</span>
+          <span class="en sub">Check-in & Check-out Time</span>
+          <span class="ja">チェックイン・アウト時間</span>
+          <span class="ko">체크인 및 체크아웃 시간</span>
+          <span class="vi">Thời gian Nhận phòng & Trả phòng</span>
+        </h2>
+        <div class="item">
+          <div class="zh">• 入住時間：<strong>16:00 後</strong> ｜ 退房時間：<strong>11:00 前</strong>（如需調整請提前一天詢問）。</div>
+          <div class="en sub">• Check-in: <strong>After 4:00 PM</strong> | Check-out: <strong>Before 11:00 AM</strong> (Inform us 1 day in advance for changes).</div>
+          <div class="ja">• チェックイン：<strong>16:00以降</strong> ｜ チェックアウト：<strong>11:00まで</strong>（時間変更は前日までにご連絡ください）。</div>
+          <div class="ko">• 체크인: <strong>오후 4시 이후</strong> | 체크아웃: <strong>오전 11시 이전</strong> (시간 조정이 필요하면 하루 전에 문의해 주세요).</div>
+          <div class="vi">• Nhận phòng: <strong>Sau 16:00</strong> | Trả phòng: <strong>Trước 11:00</strong> (Vui lòng báo trước 1 ngày nếu muốn thay đổi giờ).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span class="zh">取鑰匙與進房步驟</span>
+          <span class="en sub">Self Check-in Steps</span>
+          <span class="ja">鍵の受け取りと入室手順</span>
+          <span class="ko">열쇠 수령 및 입실 방법</span>
+          <span class="vi">Các bước lấy chìa khóa & vào phòng</span>
+        </h2>
+        <div class="item">
