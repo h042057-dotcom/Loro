@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LORO · 入住資訊 | Check-in Guide</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root { --bg:#f3ede2; --card:#faf7f2; --line:#ded6c8; --ink:#2c2623; --muted:#786e65; --gold:#b08d57; --dark:#1f1b18; --red:#9e3b33; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--ink); font-family:'Noto Serif TC','Cormorant Garamond',serif; line-height:1.75; }
+    .wrap { max-width:560px; margin:0 auto; padding:20px 18px 80px; }
+    .lang-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:26px; }
+    .lang-btn { background:transparent; border:1px solid var(--line); color:var(--muted); padding:6px 14px; font-size:13px; font-family:inherit; cursor:pointer; }
+    .lang-btn.active { background:var(--gold); border-color:var(--gold); color:#fff; }
+    header { text-align:center; margin-bottom:26px; }
+    .badge { display:inline-block; border:1px solid var(--line); padding:5px 18px; font-size:11px; letter-spacing:.25em; color:var(--muted); margin-bottom:16px; }
+    h1 { font-size:32px; font-weight:500; letter-spacing:.12em; }
+    .sub-en { font-family:'Cormorant Garamond',serif; font-size:25px; margin-bottom:14px; }
+    .addr-zh { font-size:15px; letter-spacing:.06em; }
+    .addr-en { font-family:'Cormorant Garamond',serif; font-size:15px; color:var(--muted); }
+    nav { position:sticky; top:0; z-index:99; background:var(--card); border-top:1px solid var(--line); border-bottom:1px solid var(--line); display:grid; grid-template-columns:repeat(5,1fr); margin:0 -18px 26px; }
+    nav a { text-align:center; text-decoration:none; color:var(--ink); padding:11px 2px; border-right:1px solid var(--line); }
+    nav a:last-child { border-right:none; }
+    nav span { display:block; font-size:14px; font-weight:500; }
+    nav small { display:block; font-family:'Cormorant Garamond',serif; font-size:12px; color:var(--muted); }
+    .card { background:var(--card); border:1px solid var(--line); padding:22px 20px; margin-bottom:18px; }
+    .welcome { text-align:center; padding:28px 20px; }
+    section { scroll-margin-top:70px; margin-bottom:34px; }
+    .sec-hd { border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:18px; }
+    .sec-hd h2 { font-size:22px; font-weight:500; letter-spacing:.08em; }
+    .sec-hd p { font-family:'Cormorant Garamond',serif; font-size:12px; letter-spacing:.22em; color:var(--muted); }
+    .map-btn { display:block; background:var(--dark); color:#fff; text-align:center; text-decoration:none; padding:16px; margin-bottom:18px; }
+    .map-btn span { display:block; font-size:16px; letter-spacing:.08em; }
+    .map-btn small { display:block; font-family:'Cormorant Garamond',serif; font-size:15px; color:#c9bfb2; }
+    .t-zh { font-size:18px; font-weight:600; }
+    .t-en { font-family:'Cormorant Garamond',serif; font-size:17px; color:var(--muted); }
+    .tag { font-size:12px; letter-spacing:.14em; color:var(--gold); margin:4px 0 14px; font-weight:500; }
+    ul { list-style:none; }
+    li { margin-bottom:14px; padding-left:20px; position:relative; }
+    li:last-child { margin-bottom:0; }
+    li::before { content:"→"; position:absolute; left:0; color:var(--gold); }
+    .zh { font-size:15px; font-weight:500; }
+    .en { font-family:'Cormorant Garamond',serif; font-size:16px; color:var(--muted); }
+    .ja, .ko, .vi { font-size:15px; color:var(--ink); }
+    .box { background:var(--bg); border:1px dashed var(--gold); padding:12px; margin:12px 0; text-align:center; }
+    .box small { font-size:12px; letter-spacing:.15em; color:var(--muted); display:block; }
+    .box strong { font-size:22px; letter-spacing:.15em; }
+    .rule { padding:12px 0; border-bottom:1px solid var(--line); }
+    .rule:first-of-type { padding-top:0; }
+    .rule:last-of-type { border-bottom:none; padding-bottom:0; }
+    .num { color:var(--gold); font-weight:600; margin-right:4px; }
+    .warn { border-left:3px solid var(--red); background:#fbf4f3; padding:12px 14px; margin-top:10px; }
+    .warn b { color:var(--red); display:block; margin-bottom:4px; }
+    footer { text-align:center; margin-top:36px; font-family:'Cormorant Garamond',serif; letter-spacing:.12em; color:var(--muted); font-size:15px; }
+    .zh, .en, .ja, .ko, .vi { display:none; }
+    body.m-both .zh, body.m-both .en { display:block; }
+    body.m-zh .zh { display:block; }
+    body.m-en .en { display:block; }
+    body.m-ja .ja { display:block; }
+    body.m-ko .ko { display:block; }
+    body.m-vi .vi { display:block; }
+  </style>
+</head>
+<body class="m-both">
+<div class="wrap">
+  <div class="lang-bar">
+    <button class="lang-btn active" onclick="setL('both',this)">中/EN</button>
+    <button class="lang-btn" onclick="setL('zh',this)">中文</button>
+    <button class="lang-btn" onclick="setL('en',this)">EN</button>
+    <button class="lang-btn" onclick="setL('ja',this)">日本語</button>
+    <button class="lang-btn" onclick="setL('ko',this)">한국어</button>
+    <button class="lang-btn" onclick="setL('vi',this)">Tiếng Việt</button>
+  </div>
+  <header>
+    <div class="badge">TAIPEI · XIMENDING · LORO</div>
+    <h1>入住資訊</h1>
+    <div class="sub-en">Check-in Guide</div>
+    <div class="addr-zh">108 台北市萬華區漢口街二段 58 號 5 樓（河合大樓）</div>
+    <div class="addr-en">5F., No. 58, Sec. 2, Hankou St., Wanhua Dist., Taipei City 108</div>
+  </header>
+  <nav>
+    <a href="#s1"><span>交通</span><small>Transport</small></a>
+    <a href="#s2"><span>入住</span><small>Check-in</small></a>
+    <a href="#s3"><span>WiFi</span><small>WiFi</small></a>
+    <a href="#s4"><span>設備</span><small>Guide</small></a>
+    <a href="#s5"><span>規則</span><small>Rules</small></a>
+  </nav>
+  <div class="card welcome">
+    <p class="zh">您好，歡迎入住 LORO！<br>入住時間為下午 16:00，退房時間為早上 11:00。<br>請依照以下步驟進入房間，如有任何問題歡迎隨時聯繫我們。</p>
+    <p class="en" style="margin-top:10px">Hello, welcome to LORO! Check-in is at 4:00 PM and check-out is at 11:00 AM. Please follow the steps below to reach your room.</p>
+    <p class="ja">LOROへようこそ！チェックインは16:00、チェックアウトは11:00です。以下の手順でお部屋へお入りください。</p>
+    <p class="ko">LORO에 오신 것을 환영합니다! 체크인은 오후 16:00, 체크아웃은 오전 11:00입니다. 아래 안내에 따라 입실해 주세요.</p>
+    <p class="vi">Chào mừng đến với LORO! Nhận phòng lúc 16:00, trả phòng lúc 11:00. Vui lòng làm theo các bước dưới đây.</p>
+  </div>
+  <section id="s1">
+    <div class="sec-hd"><h2>交通方式</h2><p>HOW TO GET HERE</p></div>
+    <a href="https://google.com" target="_blank" class="map-btn">
+      <span>📍 在 Google 地圖開啟</span><small>Open in Google Maps</small>
+    </a>
+    <div class="card">
+      <div class="t-zh zh">✈️ 桃園機場 → 西門站</div><div class="t-en en">✈️ Taoyuan Airport to Ximen Station</div>
+      <div class="t-zh ja">✈️ 桃園空港 → 西門駅</div><div class="t-zh ko">✈️ 타오위안 공항 → 시먼역</div><div class="t-zh vi">✈️ Sân bay Đào Viên → Ga Ximen</div>
+      <div class="tag">AIRPORT MRT (PURPLE) → BLUE LINE</div>
+      <ul>
+        <li><div class="zh">搭乘桃園機場捷運（紫線）至「A1 台北車站」</div><div class="en">Take Airport MRT (Purple line) to Taipei Main Station.</div><div class="ja">桃園空港MRT（紫線）で「台北駅」へ。</div><div class="ko">공항철도(보라색)를 타고 '타이베이 메인역'까지 이동합니다.</div><div class="vi">Đi tàu điện sân bay (Tuyến tím) đến Ga chính Đài Bắc.</div></li>
+        <li><div class="zh">轉乘台北捷運板南線（藍線）至「西門站」</div><div class="en">Transfer to Taipei Metro Blue line to Ximen Station.</div><div class="ja">台北メトロ板南線（青線）に乗り換え「西門駅」下車。</div><div class="ko">지하철 반난선(파란색)으로 환승하여 '시먼역'에서 하차합니다.</div><div class="vi">Chuyển sang tàu MRT Tuyến xanh dương đến Ga Ximen.</div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t-zh zh">🚶 捷運西門站步行至住宿（約 6 分鐘）</div><div class="t-en en">🚶 Walk from MRT Ximen Station (Approx. 6 mins)</div>
+      <div class="t-zh ja">🚶 西門駅から徒歩（約6分）</div><div class="t-zh ko">🚶 시먼역에서 도보 이동 (약 6분)</div><div class="t-zh vi">🚶 Đi bộ từ Ga Ximen (Khoảng 6 phút)</div>
+      <div class="tag">XIMEN STATION EXIT 6 → LORO</div>
+      <ul>
+        <li><div class="zh">從「西門站 6 號出口」出站，往漢口街二段方向步行</div><div class="en">Exit from MRT Ximen Station Exit 6 and walk toward Sec. 2, Hankou St.</div><div class="ja">「西門駅6番出口」を出て漢口街二段方面へ進みます。</div><div class="ko">'시먼역 6번 출구'로 나와 한커우제 2단 방향으로 걷습니다.</div><div class="vi">Ra Cửa số 6 Ga Ximen và đi bộ về hướng Đường Hankou đoạn 2.</div></li>
+        <li><div class="zh">步行約 6 分鐘即可抵達「漢口街二段 58 號（河合大樓）」</div><div class="en">Walk only 6 mins to arrive at No. 58, Sec. 2, Hankou St. (LORO).</div><div class="ja">徒歩約6分で「漢口街二段58号（河合大樓）」に到着します。</div><div class="ko">도보 약 6분 거리의 '한커우제 2단 58호(河合大樓)'에 도착합니다.</div><div class="vi">Đi bộ khoảng 6 phút đến Số 58, Đường Hankou đoạn 2 (Tòa nhà Hehe).</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="sec-hd"><h2>自助入住步驟</h2><p>SELF CHECK-IN STEPS</p></div>
+    <div class="card">
+      <div class="t-zh zh">🔑 領取鑰匙與進入房間</div><div class="t-en en">🔑 Key Box & Room Access</div>
+      <div class="t-zh ja">🔑 鍵の受け取りと入室方法</div><div class="t-zh ko">🔑 열쇠 수령 및 입실 방법</div><div class="t-zh vi">🔑 Lấy chìa khóa & Vào phòng</div>
+      <div class="tag">BUILDING ENTRANCE · 河合大樓 1 樓入口</div>
+      <ul>
+        <li><div class="zh">抵達「河合大樓（56、58 號）」，進入玻璃大門後看右側牆面（綠色信箱旁）的密碼鑰匙盒</div><div class="en">Enter the glass door of Hehe Building (No. 56, 58) and find the key boxes on the right wall next to the green mailbox.</div><div class="ja">「河合大樓（56・58号）」のガラス扉を入って右側、緑の郵便受け横のキーボックスを探します。</div><div class="ko">'허허빌딩(56, 58호)' 유리문 안쪽 오른쪽 벽(초록 우편함 옆) 키박스를 찾습니다.</div><div class="vi">Vào cửa kính tòa nhà Hehe (Số 56, 58), tìm hộp khóa trên tường bên phải cạnh hòm thư xanh.</div></li>
+        <li>
+          <div class="zh">找到<strong>綠色信箱右側緊鄰的灰銀色密碼盒</strong>（橘色 591 下方），輸入密碼並向下撥動開關取出鑰匙與磁扣</div>
+          <div class="en">Find the silver-grey key box next to the green mailbox (below orange 591), enter the code and push down the latch to get the key and fob.</div>
+          <div class="ja">緑の郵便受け右隣（オレンジ591の下）のシルバーのキーボックスに暗証番号を入力し鍵を取り出します。</div>
+          <div class="ko">초록 우편함 바로 오른쪽(주황색 591 아래) 은색 키박스에 비밀번호를 입력해 열쇠와 키를 꺼냅니다.</div>
+          <div class="vi">Tìm hộp khóa màu xám bạc bên phải hòm thư xanh (dưới hộp cam 591), nhập mã lấy chìa khóa và thẻ từ.</div>
+          <div class="box"><small>KEY BOX CODE · 密碼盒密碼</small><strong>5854</strong></div>
+        </li>
+        <li><div class="zh">搭乘電梯時，先用<strong>黑色圓形磁扣感應「感應式刷卡機」</strong>，再按「5」樓</div><div class="en">Inside the elevator, tap the black round fob on the card reader first, then press floor "5".</div><div class="ja">エレベーター内で黒い丸型カードキーをかざしてから「5」階を押してください。</div><div class="ko">엘리베이터 안에서 검은 원형 키를 리더기에 먼저 태그한 뒤 '5'층을 누릅니다.</div><div class="vi">Trong thang máy, chạm thẻ từ đen vào đầu đọc thẻ trước, sau đó bấm tầng "5".</div></li>
+        <li><div class="zh">出 5 樓電梯後右轉直走到底，正前方深色大門即為您的房間</div><div class="en">Exit the elevator on 5F, turn right and walk straight to the end. The dark door ahead is your room.</div><div class="ja">5階で降りて右へ直進し、突き当たりの濃い色のドアがお部屋です。</div><div class="ko">5층에서 내려 오른쪽 복도 끝까지 직진하면 정면 어두운 문이 객실입니다.</div><div class="vi">Ra thang máy tầng 5, rẽ phải đi thẳng cuối hành lang, cửa tối màu phía trước là phòng bạn.</div></li>
+      </ul>
+    </div>
+  </section>
+  <section id="s3">
+    <div class="sec-hd"><h2>免費 WiFi 連線</h2><p>FREE WIFI DURING YOUR STAY</p></div>
+    <div class="card">
+      <div class="box" style="margin-top:0"><small>WiFi 網路名稱 · SSID</small><strong>LORO</strong></div>
+      <div class="box" style="margin-bottom:0"><small>WiFi 連線密碼 · PASSWORD</small><strong>0936218662</strong></div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="sec-hd"><h2>設備與環境說明</h2><p>APPLIANCES & FACILITIES</p></div>
+    <div class="card">
+      <div class="t-zh zh">🚰 廚房水龍頭（生飲水 / 自來水）</div><div class="t-en en">🚰 Kitchen Faucet</div><div class="t-zh ja">🚰 キッチン水栓</div><div class="t-zh ko">🚰 주방 수도꼭지</div><div class="t-zh vi">🚰 Vòi nước bếp</div>
+      <ul style="margin-top:10px">
+        <li><div class="zh"><strong>左側小撥桿</strong>：過濾生飲水（可直接飲用）</div><div class="en">Left small lever: Filtered drinking water.</div><div class="ja">左の小さいレバー：浄水（飲用可能）</div><div class="ko">왼쪽 작은 레버: 정수된 식수</div><div class="vi">Cần nhỏ bên trái: Nước lọc uống trực tiếp.</div></li>
+        <li><div class="zh"><strong>右側大把手</strong>：一般自來水（清洗用）</div><div class="en">Right main handle: Regular running water.</div><div class="ja">右の大きいレバー：通常の水道水</div><div class="ko">오른쪽 큰 손잡이: 일반 수돗물</div><div class="vi">Tay gạt lớn bên phải: Nước máy thông thường.</div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t-zh zh">🗑️ 公共垃圾桶與資源回收</div><div class="t-en en">🗑️ Dumpster & Recycling</div><div class="t-zh ja">🗑️ ゴミ捨て場</div><div class="t-zh ko">🗑️ 공용 쓰레기통</div><div class="t-zh vi">🗑️ Khu vực đổ rác</div>
+      <p class="zh" style="margin-top:8px">樓梯間轉角設有公共垃圾桶（紅色桶）與資源回收桶（藍色桶），若有垃圾可拿到此處分類丟棄。</p>
+      <p class="en" style="margin-top:4px">Public trash bins (red) and recycling bins (blue) are at the stairwell landing.</p>
+      <p class="ja">階段の踊り場にゴミ箱（赤）とリサイクル箱（青）があります。</p>
+      <p class="ko">계단 참에 일반 쓰레기통(빨간색)과 재활용통(파란색)이 있습니다.</p>
+      <p class="vi">Thùng rác chung (đỏ) và thùng tái chế (xanh) đặt ở chiếu nghỉ cầu thang.</p>
+    </div>
+    <div class="card">
+      <div class="t-zh zh">❄️ 冷氣使用重要提醒</div><div class="t-en en">❄️ Air Conditioner Notice</div><div class="t-zh ja">❄️ エアコンのご注意</div><div class="t-zh ko">❄️ 에어컨 주의사항</div><div class="t-zh vi">❄️ Lưu ý quan trọng khi dùng điều hòa</div>
+      <div class="warn">
+        <b class="zh">⚠️ 嚴禁將衣物吊掛在冷氣機上</b>
+        <div class="zh">請勿將衣服或衣架吊掛在冷氣機上，若造成冷氣風扇損壞，需賠償新台幣 5,000 元。</div>
+        <div class="en" style="color:#9e3b33;margin-top:4px">Prohibit: Do not hang up clothes on the A/C. Compensation for damage is NTD 5,000.</div>
+        <div class="ja" style="color:#9e3b33">禁止：エアコンに衣類を掛けないでください（破損時は5,000台湾ドル賠償）。</div>
+        <div class="ko" style="color:#9e3b33">금지: 에어컨에 옷을 걸지 마세요 (손상 시 5,000 TWD 배상).</div>
+        <div class="vi" style="color:#9e3b33">Cấm: Không treo quần áo lên điều hòa (bồi thường 5.000 TWD nếu hư hỏng).</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <div class="sec-hd"><h2>房屋守則與退房提醒</h2><p>HOUSE RULES & CHECK-OUT</p></div>
+    <div class="card">
+      <div class="t-zh zh" style="margin-bottom:12px">⏰ 入住與退房須知</div>
+      <div class="rule"><div class="zh"><span class="num">1.</span>入住時間為<strong>下午 16:00</strong>，退房時間為<strong>早上 11:00</strong>。</div><div class="en">Check-in at 4:00 PM / Check-out at 11:00 AM.</div><div class="ja">1. チェックイン16:00 / チェックアウト11:00。</div><div class="ko">1. 체크인 오후 16:00 / 체크아웃 오전 11:00.</div><div class="vi">1. Nhận phòng lúc 16:00 / Trả phòng lúc 11:00.</div></div>
+      <div class="rule"><div class="zh"><span class="num">2.</span>請務必準時退房；若需微調時間請<strong>提前一天詢問</strong>，我們會依房況回覆。</div><div class="en">Please inform us A DAY IN ADVANCE if you need early check-in or late check-out.</div><div class="ja">2. 時間変更をご希望の場合は前日までにご相談ください。</div><div class="ko">2. 시간 조정이 필요한 경우 하루 전에 미리 문의해 주세요.</div><div class="vi">2. Vui lòng báo trước 1 ngày nếu cần thay đổi giờ nhận/trả phòng.</div></div>
+      <div class="rule"><div class="zh"><span class="num">3.</span>枕頭套、床單或浴巾若有污漬，將依污損情況收取清洗或更換費用。</div><div class="en">Stains on pillowcases, bedsheet, or towels will incur cleaning/replacement charges.</div><div class="ja">3. 寝具・タオルの汚れはクリーニング・交換費用を請求いたします。</div><div class="ko">3. 침구류 및 수건 오염 시 세탁/교체 비용이 청구됩니다.</div><div class="vi">3. Vết bẩn trên vỏ gối, ga giường hoặc khăn tắm sẽ tính phí giặt/thay mới.</div></div>
+      <div class="rule"><div class="zh"><span class="num">4.</span>退房時請關閉電燈與電器電源，<strong>房門關上不用上鎖，將鑰匙放回 1 樓密碼盒並撥亂密碼</strong>。</div><div class="en">Turn off lights/appliances, close door without locking, place key back into keybox and reset the code.</div><div class="ja">4. 退室時は電源を切り鍵をかけずにドアを閉め、鍵を1階キーボックスに戻し番号をずらしてください。</div><div class="ko">4. 퇴실 시 전원을 끄고 문을 잠그지 않은 채 닫은 후 열쇠를 1층 키박스에 넣고 비밀번호를 돌려놓으세요.</div><div class="vi">4. Tắt thiết bị điện, đóng cửa không khóa, bỏ chìa khóa lại hộp mật khẩu tầng 1 và xáo trộn mã.</div></div>
+      <div class="rule"><div class="zh"><span class="num">5.</span>離開房間時請發訊息通知 LORO，以便我們盡快安排清潔。</div><div class="en">Send us a message when leaving so we can clean the room for the next guests.</div><div class="ja">5. 退室時は清掃手配のためLOROまでご連絡ください。</div><div class="ko">5. 퇴실 후 청소를 진행할 수 있도록 LORO에 메시지를 보내주세요.</div><div class="vi">5. Khi rời phòng vui lòng nhắn tin báo cho LORO để dọn dẹp.</div></div>
+    </div>
+    <div class="card">
+      <div class="t-zh zh" style="margin-bottom:12px">📋 房屋守則（8 項規定）</div>
+      <div class="rule"><div class="zh"><span class="num">1.</span>退房前請將使用過的餐具與杯子清洗後放回原處。</div><div class="en">Wash used dishes and cups and put them back before check-out.</div><div class="ja">1. 使用した食器・コップは洗って元の場所にお戻しください。</div><div class="ko">1. 사용한 식기와 컵은 세척 후 제자리에 놓아주세요.</div><div class="vi">1. Rửa sạch bát đĩa, cốc đã dùng và đặt lại chỗ cũ trước khi trả phòng.</div></div>
+      <div class="rule"><div class="zh"><span class="num">2.</span>進入房內請更換為室內拖鞋（請勿穿外鞋入內）。</div><div class="en">Please wear slippers indoors. NO shoes please.</div><div class="ja">2. 室内ではスリッパに履き替えてください（土足厳禁）。</div><div class="ko">2. 실내에서는 실내화를 착용해 주세요 (신발 착용 금지).</div><div class="vi">2. Vui lòng mang dép trong nhà (không đi giày dép ngoài vào phòng).</div></div>
+      <div class="rule"><div class="zh"><span class="num">3.</span><strong>房內及廁所全面禁菸</strong>（違者收取新台幣 3,000 元清潔費），僅限戶外陽台吸菸。</div><div class="en">No smoking inside (NTD 3,000 charge). Outdoor balcony is the ONLY place allowed to smoke.</div><div class="ja">3. 室内・トイレ完全禁煙（違反時3,000台湾ドル請求）。喫煙は屋外バルコニーのみ可。</div><div class="ko">3. 실내 및 화장실 전면 금연 (적발 시 3,000 TWD 부과). 흡연은 야외 발코니만 가능.</div><div class="vi">3. Cấm hút thuốc trong phòng và nhà vệ sinh (phạt 3.000 TWD). Chỉ hút thuốc ngoài ban công.</div></div>
+      <div class="rule"><div class="zh"><span class="num">4.</span>晚上 23:00 後不得大聲喧嘩。</div><div class="en">Keep your voice down after 23:00.</div><div class="ja">4. 23:00以降はお静かにお願いします。</div><div class="ko">4. 밤 23:00 이후에는 큰 소리를 내지 말아 주세요.</div><div class="vi">4. Giữ yên lặng sau 23:00 đêm.</div></div>
+      <div class="rule"><div class="zh"><span class="num">5.</span>毛巾根據入住人數做一次性提供（未提供天天更換），請於房內使用。</div><div class="en">One towel provided per guest for the stay (no daily replacement).</div><div class="ja">5. タオルは宿泊人数分のみのご用意となります（毎日の交換なし）。</div><div class="ko">5. 수건은 투숙 인원수에 맞춰 1회 제공됩니다 (매일 교체 없음).</div><div class="vi">5. Khăn tắm cung cấp một lần theo số lượng khách (không thay hàng ngày).</div></div>
+      <div class="rule"><div class="zh"><span class="num">6.</span>冷氣溫度請盡量維持於 25 度左右，使冷氣機運作正常並防止滴水。</div><div class="en">Keep A/C around 25°C to prevent dripping.</div><div class="ja">6. 水漏れ防止のためエアコンは25度前後を保ってください。</div><div class="ko">6. 누수 방지를 위해 에어컨 온도는 25도 정도로 유지해 주세요.</div><div class="vi">6. Giữ nhiệt độ điều hòa khoảng 25°C để tránh chảy nước.</div></div>
+      <div class="rule"><div class="zh"><span class="num">7.</span>請勿將衛生棉、大量衛生紙及其他異物丟入馬桶，以免堵塞。</div><div class="en">Do not flush sanitary pads, trash, or wipes into the toilet.</div><div class="ja">7. 詰まり防止のためナプキンや大量の紙をトイレに流さないでください。</div><div class="ko">7. 변기 막힘 방지를 위해 생리대, 다량의 휴지, 이물질을 버리지 마세요.</div><div class="vi">7. Không vứt băng vệ sinh, nhiều giấy vệ sinh hoặc vật lạ vào bồn cầu.</div></div>
+      <div class="rule"><div class="zh"><span class="num">8.</span>禁止一切違法行為，否則依規定報警處理。</div><div class="en">We will call the police if local laws are violated.</div><div class="ja">8. 違法行為は禁止です（違反時は警察に通報します）。</div><div class="ko">8. 모든 불법 행위를 금지하며 위반 시 경찰에 신고합니다.</div><div class="vi">8. Nghiêm cấm mọi hành vi vi phạm pháp luật (sẽ báo cảnh sát xử lý).</div></div>
+    </div>
+  </section>
+  <footer>WE HOPE YOU ENJOY YOUR STAY WITH US · LORO</footer>
+</div>
+<script>
+function setL(m,b){document.body.className='m-'+m;document.querySelectorAll('.lang-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');}
+</script>
+</body>
+</html>
